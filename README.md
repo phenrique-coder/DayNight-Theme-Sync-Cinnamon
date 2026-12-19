@@ -7,6 +7,14 @@
 
 A native **Cinnamon panel applet** for Linux Mint that switches your entire desktop between **Light** and **Dark** setups with one click, a global shortcut, Cinnamon Night Light sync, or a fixed schedule — complete with a smooth full-screen crossfade transition.
 
+## Screenshots
+
+![DayNight Theme Sync — Light & Dark Modes](screenshot.png)
+
+| Light Mode | Dark Mode |
+| :---: | :---: |
+| ![Light Mode](screenshots/general-light.png) | ![Dark Mode](screenshots/general-dark.png) |
+
 ## Features
 
 - **Custom Animated Panel Icons**: Choose between custom full-color Sun & Moon icons or monochrome symbolic icons, with a smooth rotation/scale animation on switch.

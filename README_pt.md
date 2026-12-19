@@ -7,6 +7,14 @@
 
 Um **applet nativo para o painel do Cinnamon** (Linux Mint) que alterna todo o seu desktop entre os modos **Claro** e **Escuro** com um clique, atalho de teclado global, sincronização com a Luz Noturna do Cinnamon ou horário fixo — com transição suave (*crossfade*) em tela cheia.
 
+## Capturas de Tela
+
+![DayNight Theme Sync — Modos Claro e Escuro](screenshot.png)
+
+| Modo Claro | Modo Escuro |
+| :---: | :---: |
+| ![Modo Claro](screenshots/general-light.png) | ![Modo Escuro](screenshots/general-dark.png) |
+
 ## Recursos
 
 - **Ícones Personalizados com Animação**: Escolha entre ícones coloridos exclusivos (Sol e Lua) ou ícones simbólicos monocromáticos, com animação suave de rotação e zoom ao alternar.
