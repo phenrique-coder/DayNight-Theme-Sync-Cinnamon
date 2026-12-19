@@ -1,0 +1,3 @@
+# Default owner for every file in this repository.
+# Combined with main branch protection / ruleset, only @phenrique-coder can approve PRs.
+* @phenrique-coder
