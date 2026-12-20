@@ -1,11 +1,11 @@
 ---
 name: github-release-and-prs
-description: Fluxo oficial de branches, Pull Requests na main protegida, criação de tags vX.Y.Z para disparar release.yml, proteção da main via Ruleset e submissão ao Cinnamon Spices.
+description: Fluxo oficial de branches, Pull Requests na main protegida, release automática no merge para main, proteção da main via Ruleset e sincronização obrigatória com o fork do Cinnamon Spices (linuxmint/cinnamon-spices-applets).
 ---
 
-# Fluxo de PRs, Proteção da Main e Releases no GitHub
+# Fluxo de PRs, Proteção da Main, Releases e Cinnamon Spices
 
-Use esta skill para abrir PRs, aplicar proteção na `main` ou publicar uma nova versão.
+Use esta skill para abrir PRs, publicar novas versões ou sincronizar alterações com o repositório oficial do **Cinnamon Spices**.
 
 ## 1. Fluxo de Desenvolvimento com `main` Protegida
 
@@ -19,7 +19,9 @@ A branch `main` possui Ruleset estrito + `.github/CODEOWNERS` (`* @phenrique-cod
 2. Valide tudo localmente antes do commit:
    ```bash
    ./package.sh
-   msgfmt --check -o /dev/null files/daynight-theme-sync@phenrique-coder/po/pt_BR.po
+   for po in files/daynight-theme-sync@phenrique-coder/po/*.po; do
+     msgfmt --check -o /dev/null "$po"
+   done
    ```
 3. Faça push da branch e abra um Pull Request para `main`.
 4. Aguarde o check `validate` do GitHub Actions ficar verde, revise/aprove e faça merge do PR.
@@ -32,19 +34,28 @@ chmod +x .github/scripts/setup-branch-protection.sh
 ./.github/scripts/setup-branch-protection.sh phenrique-coder/DayNight-Theme-Sync-Cinnamon
 ```
 
-## 3. Publicar Nova Release (`release.yml`)
+## 3. Publicação Automática de Nova Release (`release.yml`)
 
-1. Certifique-se de que a versão já foi atualizada em `metadata.json`, `CHANGELOG.md` e `CHANGELOG_pt.md` (via PR mergeado na `main`).
-2. Na `main` atualizada, crie e envie a tag correspondente:
-   ```bash
-   git checkout main && git pull
-   git tag -a vX.Y.Z -m "Release vX.Y.Z"
-   git push origin vX.Y.Z
-   ```
-3. O workflow `.github/workflows/release.yml` validará tudo, gerará `dist/daynight-theme-sync@phenrique-coder-vX.Y.Z.zip` e publicará a GitHub Release automaticamente com as notas do `CHANGELOG.md`.
+O workflow `.github/workflows/release.yml` dispara **automaticamente** no `push` para `main` (após merge de PR) e também aceita tags manuais `v*.*.*`:
 
-## 4. Submissão ao Cinnamon Spices (`linuxmint/cinnamon-spices-applets`)
+1. Antes do merge, certifique-se de que `"version"` em `files/daynight-theme-sync@phenrique-coder/metadata.json` foi incrementado e que a seção correspondente `## [X.Y.Z]` existe em `CHANGELOG.md` e `CHANGELOG_pt.md`.
+2. Ao fazer merge do PR na `main`:
+   - Se a tag `vX.Y.Z` **ainda não existir**, o workflow valida JSONs, sintaxe JS e catálogos `gettext`, gera `dist/daynight-theme-sync@phenrique-coder-vX.Y.Z.zip`, extrai as notas de `CHANGELOG.md`, cria a tag `vX.Y.Z` e publica a GitHub Release automaticamente.
+   - Se a tag `vX.Y.Z` **já existir** (ex.: PR apenas de documentação ou CI), o workflow pula a etapa de release sem erro.
 
-Para publicar na loja oficial do Linux Mint:
-1. Adicione um `screenshot.png` na raiz do applet (ao lado de `info.json` e `files/`).
-2. Faça fork de `linuxmint/cinnamon-spices-applets`, copie a pasta `daynight-theme-sync@phenrique-coder/` (`info.json`, `README.md`, `LICENSE`, `screenshot.png`, `files/daynight-theme-sync@phenrique-coder/`) e abra PR seguindo o checklist oficial do Cinnamon Spices.
+## 4. Sincronização Obrigatória com o Cinnamon Spices (`linuxmint/cinnamon-spices-applets`)
+
+**IMPORTANTE:** O repositório oficial do Cinnamon Spices **não** sincroniza automaticamente com este repositório. A cada nova versão (`vX.Y.Z`) mergeada na `main`, execute esta etapa para manter a loja oficial do Linux Mint atualizada:
+
+1. Verifique o fork local em `../cinnamon-spices-applets`:
+   - Se ainda houver um PR aberto em `linuxmint/cinnamon-spices-applets` (ex.: PR inicial de submissão), use a **mesma branch** desse PR para atualizar os arquivos com um novo commit.
+   - Se o applet já estiver na `master` do `linuxmint/cinnamon-spices-applets`, atualize `master` com `upstream` e crie uma branch nova (ex.: `update-daynight-theme-sync-vX.Y.Z`).
+2. Copie **apenas os arquivos da estrutura Spices** para `../cinnamon-spices-applets/daynight-theme-sync@phenrique-coder/`:
+   - `info.json`
+   - `README.md`
+   - `LICENSE`
+   - `screenshot.png` e `screenshots/`
+   - `files/daynight-theme-sync@phenrique-coder/` (incluindo `metadata.json`, `settings-schema.json`, `applet.js`, `stylesheet.css`, `icon.*`, `icons/`, `lib/` e `po/`)
+   - **Não copie:** `.github/`, `.agent/`, `AGENTS.md`, `CHANGELOG*.md`, `CONTRIBUTING.md`, `SECURITY.md`, `README_pt.md`, `install.sh`, `package.sh`, `dist/`.
+3. Valide JSONs e catálogos `po/*.po` (`msgfmt --check`) dentro do fork.
+4. Faça commit (`Update daynight-theme-sync@phenrique-coder to vX.Y.Z`) e push para o fork (atualizando o PR aberto ou abrindo um novo PR em `linuxmint/cinnamon-spices-applets`).
